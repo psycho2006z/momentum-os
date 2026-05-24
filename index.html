@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MomentumOS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0f0f13;--surface:#1a1a22;--surface2:#22222e;--border:rgba(255,255,255,0.08);
+  --text:#f0f0f5;--muted:#888899;--accent:#7c6ff7;--accent2:#5dd4a8;
+  --danger:#e24b4a;--warn:#ef9f27;--gold:#f5c842;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px;}
+.logo{font-size:1.1rem;font-weight:700;letter-spacing:-0.5px;}
+.logo span{color:var(--accent);}
+.nav-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.badge{display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;}
+
+/* TABS */
+.tabs{display:flex;gap:4px;padding:1rem 1.5rem 0;border-bottom:1px solid var(--border);}
+.tab{padding:8px 16px;border-radius:8px 8px 0 0;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);border:none;background:none;transition:all 0.2s;}
+.tab.active{color:var(--accent);border-bottom:2px solid var(--accent);}
+
+/* MAIN */
+main{max-width:580px;margin:0 auto;padding:1.5rem;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* LEVEL BAR */
+.level-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+.level-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--gold));}
+.level-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.level-title{font-size:13px;color:var(--muted);font-weight:600;}
+.level-num{font-size:22px;font-weight:800;color:var(--gold);}
+.xp-bar-wrap{height:8px;background:var(--surface2);border-radius:8px;overflow:hidden;}
+.xp-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:8px;transition:width 0.6s ease;}
+.xp-info{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--muted);}
+.rank-label{font-size:12px;color:var(--accent);font-weight:700;}
+
+/* MASCOT */
+.mascot-section{text-align:center;margin-bottom:1.5rem;}
+.mascot-wrap{display:inline-block;position:relative;}
+.mascot{font-size:64px;display:block;transition:transform 0.3s;cursor:default;line-height:1;}
+.mascot.celebrate{animation:mascot-bounce 0.5s ease infinite alternate;}
+.mascot.sad{filter:grayscale(0.6);opacity:0.7;}
+@keyframes mascot-bounce{from{transform:translateY(0) scale(1);}to{transform:translateY(-8px) scale(1.05);}}
+.mascot-name{font-size:12px;color:var(--muted);margin-top:4px;}
+.mascot-msg{font-size:13px;color:var(--text);margin-top:6px;min-height:20px;}
+.plant-progress{display:flex;gap:4px;justify-content:center;margin-top:8px;}
+.seed{font-size:18px;transition:all 0.3s;}
+
+/* QUOTE */
+.quote-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;}
+.quote-text{font-size:13px;color:var(--muted);line-height:1.6;font-style:italic;}
+.quote-author{font-size:11px;color:var(--accent);margin-top:4px;font-weight:600;}
+
+/* MOOD */
+.section-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.mood-btns{display:flex;gap:6px;margin-bottom:1.5rem;}
+.mood-btn{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;font-size:20px;transition:all 0.2s;}
+.mood-btn:hover,.mood-btn.active{border-color:var(--accent);background:var(--surface2);transform:scale(1.06);}
+.mood-tag{font-size:9px;color:var(--muted);display:block;margin-top:2px;}
+
+/* TASKS */
+.task-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem;}
+.task-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;transition:all 0.2s;cursor:pointer;user-select:none;}
+.task-item:hover{border-color:rgba(124,111,247,0.4);}
+.task-item.done{opacity:0.5;}
+.task-item.done .task-text{text-decoration:line-through;color:var(--muted);}
+.check-btn{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);background:transparent;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.task-item.done .check-btn{background:var(--accent2);border-color:var(--accent2);}
+.check-icon{display:none;color:#fff;font-size:12px;font-weight:800;}
+.task-item.done .check-icon{display:block;}
+.task-text{flex:1;font-size:14px;}
+.task-diff{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700;flex-shrink:0;}
+.diff-easy{background:rgba(93,212,168,0.15);color:var(--accent2);}
+.diff-medium{background:rgba(239,159,39,0.15);color:var(--warn);}
+.diff-hard{background:rgba(226,75,74,0.15);color:var(--danger);}
+.task-xp{font-size:10px;color:var(--gold);font-weight:700;flex-shrink:0;}
+.del-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 4px;border-radius:6px;opacity:0;transition:opacity 0.2s;}
+.task-item:hover .del-btn{opacity:1;}
+.del-btn:hover{color:var(--danger);}
+
+/* ADD TASK */
+.add-form{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:1.5rem;}
+.add-form input[type=text]{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;margin-bottom:10px;}
+.add-form input:focus{border-color:var(--accent);}
+.add-form input::placeholder{color:var(--muted);}
+.diff-select{display:flex;gap:6px;margin-bottom:10px;}
+.diff-btn{flex:1;padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;text-align:center;}
+.diff-btn.selected-easy{border-color:var(--accent2);color:var(--accent2);background:rgba(93,212,168,0.1);}
+.diff-btn.selected-medium{border-color:var(--warn);color:var(--warn);background:rgba(239,159,39,0.1);}
+.diff-btn.selected-hard{border-color:var(--danger);color:var(--danger);background:rgba(226,75,74,0.1);}
+.add-row{display:flex;gap:8px;}
+.add-btn{flex:1;background:var(--accent);border:none;border-radius:8px;padding:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:opacity 0.2s;}
+.add-btn:hover{opacity:0.85;}
+.add-btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* PROGRESS */
+.progress-section{margin-bottom:1.5rem;}
+.prog-bar-wrap{height:8px;background:var(--surface);border-radius:8px;overflow:hidden;}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:8px;transition:width 0.5s ease;}
+.prog-info{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--muted);}
+
+/* TIMER */
+.timer-section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;text-align:center;}
+.timer-display{font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-2px;margin:8px 0;}
+.timer-display.running{color:var(--accent2);}
+.timer-prog{height:4px;background:var(--border);border-radius:4px;overflow:hidden;margin:8px 0;}
+.timer-bar{height:100%;background:var(--accent);border-radius:4px;transition:width 1s linear;}
+.timer-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.timer-btn{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.timer-btn.primary{background:var(--accent);border-color:var(--accent);}
+.timer-btn:hover{opacity:0.8;}
+
+/* STREAK FREEZE */
+.freeze-bar{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:1.5rem;}
+.freeze-info{font-size:13px;}
+.freeze-info span{color:var(--muted);font-size:12px;display:block;}
+.freeze-btn{background:rgba(124,111,247,0.15);border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-size:12px;font-weight:700;padding:7px 14px;cursor:pointer;transition:all 0.2s;}
+.freeze-btn:hover{background:rgba(124,111,247,0.3);}
+.freeze-btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* START BTN */
+.start-btn{width:100%;padding:15px;background:var(--accent);border:none;border-radius:14px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;margin-bottom:1rem;}
+.start-btn:hover{opacity:0.9;transform:translateY(-1px);}
+
+/* XP POPUP */
+.xp-popup{position:fixed;top:80px;right:20px;background:var(--gold);color:#1a1200;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transform:translateY(0);transition:all 0.3s;z-index:999;}
+.xp-popup.show{opacity:1;transform:translateY(-10px);}
+
+/* JOURNAL */
+.journal-section{margin-bottom:1.5rem;}
+.journal-prompt{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.journal-q{font-size:13px;color:var(--accent);font-weight:600;margin-bottom:8px;}
+.journal-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;outline:none;resize:none;min-height:80px;font-family:inherit;}
+.journal-input:focus{border-color:var(--accent);}
+.save-journal-btn{margin-top:8px;padding:8px 18px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;}
+.save-journal-btn:hover{background:rgba(124,111,247,0.1);}
+
+/* CELEBRATION */
+.celebration{display:none;text-align:center;padding:2rem;}
+.celebration.show{display:block;}
+.celebration h2{font-size:2rem;font-weight:800;margin-bottom:0.5rem;}
+.celebration p{color:var(--muted);font-size:14px;margin-bottom:1rem;}
+.confetti{font-size:3rem;display:block;margin-bottom:1rem;animation:bounce 0.6s infinite alternate;}
+@keyframes bounce{from{transform:translateY(0);}to{transform:translateY(-10px);}}
+.reset-btn{padding:11px 24px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;}
+
+/* INSIGHTS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center;}
+.stat-num{font-size:2rem;font-weight:800;}
+.stat-label{font-size:11px;color:var(--muted);margin-top:3px;}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:1.5rem;}
+.week-day{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 2px;text-align:center;}
+.week-day.done-day{background:rgba(93,212,168,0.15);border-color:var(--accent2);}
+.week-day.today-day{border-color:var(--accent);}
+.day-name{font-size:9px;color:var(--muted);}
+.day-dot{font-size:14px;margin-top:2px;}
+.journal-entries{display:flex;flex-direction:column;gap:8px;}
+.journal-entry{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.entry-date{font-size:10px;color:var(--muted);margin-bottom:4px;}
+.entry-q{font-size:11px;color:var(--accent);margin-bottom:2px;}
+.entry-text{font-size:13px;}
+
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+
+<div class="xp-popup" id="xp-popup">+0 XP</div>
+
+<nav>
+  <div class="logo">Momentum<span>OS</span></div>
+  <div class="nav-right">
+    <div class="badge">❄️ <span id="freeze-count">1</span> freeze</div>
+    <div class="badge">🔥 <span id="streak-nav">0</span> streak</div>
+    <div class="badge">⚡ <span id="xp-nav">0</span> XP</div>
+  </div>
+</nav>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('today',this)">Today</button>
+  <button class="tab" onclick="switchTab('insights',this)">Insights</button>
+  <button class="tab" onclick="switchTab('journal',this)">Journal</button>
+</div>
+
+<main>
+
+<!-- TODAY PAGE -->
+<div class="page active" id="page-today">
+
+  <!-- LEVEL -->
+  <div class="level-card" style="margin-top:1rem;">
+    <div class="level-top">
+      <div>
+        <div class="level-title">Level <span id="level-num">1</span></div>
+        <div class="rank-label" id="rank-label">Beginner</div>
+      </div>
+      <div class="level-num" id="level-xp-display">0 XP</div>
+    </div>
+    <div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar" style="width:0%"></div></div>
+    <div class="xp-info"><span id="xp-curr">0</span><span id="xp-next">100 XP to next level</span></div>
+  </div>
+
+  <!-- MASCOT -->
+  <div class="mascot-section">
+    <div class="mascot-wrap">
+      <span class="mascot" id="mascot">🌱</span>
+    </div>
+    <div class="mascot-name">Sprout</div>
+    <div class="mascot-msg" id="mascot-msg">Add your tasks and let's get going!</div>
+    <div class="plant-progress" id="plant-progress"></div>
+  </div>
+
+  <!-- QUOTE -->
+  <div class="quote-card">
+    <div class="quote-text" id="quote-text"></div>
+    <div class="quote-author" id="quote-author"></div>
+  </div>
+
+  <!-- MOOD -->
+  <div class="section-label">How are you feeling?</div>
+  <div class="mood-btns">
+    <div class="mood-btn" onclick="setMood(this,'😴','Tired')"><span>😴</span><span class="mood-tag">Tired</span></div>
+    <div class="mood-btn" onclick="setMood(this,'😐','Meh')"><span>😐</span><span class="mood-tag">Meh</span></div>
+    <div class="mood-btn" onclick="setMood(this,'🙂','Okay')"><span>🙂</span><span class="mood-tag">Okay</span></div>
+    <div class="mood-btn" onclick="setMood(this,'😊','Good')"><span>😊</span><span class="mood-tag">Good</span></div>
+    <div class="mood-btn" onclick="setMood(this,'🔥','Fired')"><span>🔥</span><span class="mood-tag">Fired up</span></div>
+  </div>
+
+  <!-- TASKS -->
+  <div class="section-label">Today's 3 tasks</div>
+  <div class="task-list" id="task-list"></div>
+
+  <!-- ADD TASK -->
+  <div class="add-form" id="add-form">
+    <input type="text" id="task-input" placeholder="What do you need to get done?" maxlength="80"/>
+    <div class="section-label" style="margin-bottom:6px;">Difficulty (affects XP reward)</div>
+    <div class="diff-select">
+      <div class="diff-btn selected-easy" data-diff="easy" onclick="selectDiff(this)">🟢 Easy +10 XP</div>
+      <div class="diff-btn" data-diff="medium" onclick="selectDiff(this)">🟡 Medium +25 XP</div>
+      <div class="diff-btn" data-diff="hard" onclick="selectDiff(this)">🔴 Hard +50 XP</div>
+    </div>
+    <div class="add-row">
+      <button class="add-btn" onclick="addTask()">+ Add Task</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-section">
+    <div class="section-label">Today's progress</div>
+    <div class="prog-bar-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+    <div class="prog-info"><span id="prog-text">0 of 0 done</span><span id="prog-pct">0%</span></div>
+  </div>
+
+  <!-- STREAK FREEZE -->
+  <div class="freeze-bar">
+    <div class="freeze-info">
+      ❄️ Streak Freeze
+      <span>Protect your streak for 1 day — <span id="freeze-left">1</span> left this week</span>
+    </div>
+    <button class="freeze-btn" id="freeze-btn" onclick="useFreeze()">Use Freeze</button>
+  </div>
+
+  <!-- TIMER -->
+  <div class="timer-section">
+    <div class="section-label">🍅 Focus timer</div>
+    <div class="timer-display" id="timer-display">25:00</div>
+    <div class="timer-prog"><div class="timer-bar" id="timer-bar" style="width:100%"></div></div>
+    <div class="timer-btns">
+      <button class="timer-btn primary" onclick="toggleTimer()" id="timer-start-btn">Start</button>
+      <button class="timer-btn" onclick="resetTimer()">Reset</button>
+      <button class="timer-btn" onclick="setTimer(5)">5 min</button>
+      <button class="timer-btn" onclick="setTimer(25)">25 min</button>
+    </div>
+  </div>
+
+  <!-- JOURNAL (shown after all done) -->
+  <div class="journal-section hidden" id="journal-section">
+    <div class="section-label">Reflect on your day</div>
+    <div class="journal-prompt">
+      <div class="journal-q" id="journal-q">What made today productive?</div>
+      <textarea class="journal-input" id="journal-input" placeholder="Write anything..."></textarea>
+      <button class="save-journal-btn" onclick="saveJournal()">Save reflection ✓</button>
+    </div>
+  </div>
+
+  <!-- START BTN -->
+  <button class="start-btn" id="start-btn" onclick="startDay()">🚀 Start My Day</button>
+
+  <!-- CELEBRATION -->
+  <div class="celebration" id="celebration">
+    <span class="confetti">🎉</span>
+    <h2 id="celeb-title">You crushed it!</h2>
+    <p id="celeb-msg">All tasks done. Streak updated. XP earned!</p>
+    <button class="reset-btn" onclick="resetDay()">Start Fresh Tomorrow</button>
+  </div>
+</div>
+
+<!-- INSIGHTS PAGE -->
+<div class="page" id="page-insights">
+  <div style="margin-top:1rem;">
+    <div class="section-label">Your stats</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="ins-streak">0</div><div class="stat-label">🔥 Current Streak</div></div>
+      <div class="stat-card"><div class="stat-num" id="ins-level">1</div><div class="stat-label">⚡ Level</div></div>
+      <div class="stat-card"><div class="stat-num" id="ins-xp">0</div><div class="stat-label">🏅 Total XP</div></div>
+      <div class="stat-card"><div class="stat-num" id="ins-days">0</div><div class="stat-label">📅 Days Completed</div></div>
+    </div>
+    <div class="section-label">This week</div>
+    <div class="week-grid" id="week-grid"></div>
+    <div class="section-label">Best mood days</div>
+    <div id="mood-history" style="font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;"></div>
+  </div>
+</div>
+
+<!-- JOURNAL PAGE -->
+<div class="page" id="page-journal">
+  <div style="margin-top:1rem;">
+    <div class="section-label">Past reflections</div>
+    <div class="journal-entries" id="journal-entries"></div>
+    <div id="no-journal" style="text-align:center;padding:2rem;color:var(--muted);font-size:14px;">No reflections yet. Complete your tasks today to unlock journaling.</div>
+  </div>
+</div>
+
+</main>
+
+<script>
+const QUOTES=[
+  {t:"You don't have to be great to start, but you have to start to be great.",a:"Zig Ziglar"},
+  {t:"The secret of getting ahead is getting started.",a:"Mark Twain"},
+  {t:"Focus on being productive instead of busy.",a:"Tim Ferriss"},
+  {t:"You will never feel like it. Do it anyway.",a:"Unknown"},
+  {t:"Done is better than perfect.",a:"Sheryl Sandberg"},
+  {t:"Stop waiting for motivation. Start, and motivation will follow.",a:"Unknown"},
+  {t:"Small steps every day build big results.",a:"Unknown"},
+  {t:"Your future self is watching. Don't let them down.",a:"Unknown"},
+  {t:"Discipline is choosing between what you want now and what you want most.",a:"Abraham Lincoln"},
+  {t:"The pain of discipline is far less than the pain of regret.",a:"Unknown"},
+];
+
+const JOURNAL_PROMPTS=[
+  "What made today productive?",
+  "What was the hardest task and how did you push through?",
+  "What will you do differently tomorrow?",
+  "What are you proud of today?",
+  "What did you learn about yourself today?",
+  "What would make tomorrow even better?",
+];
+
+const RANKS=[
+  {lvl:1,name:"Beginner",mascot:"🌱"},
+  {lvl:3,name:"Focused",mascot:"🌿"},
+  {lvl:5,name:"Momentum Builder",mascot:"🌳"},
+  {lvl:8,name:"Streak Master",mascot:"⚡"},
+  {lvl:12,name:"Elite",mascot:"🏆"},
+  {lvl:20,name:"Legend",mascot:"🌟"},
+];
+
+const MASCOT_MSGS={
+  idle:["Add your tasks and let's get going!","What are we conquering today?","Ready when you are!"],
+  working:["Keep going, you've got this!","Every task done = XP earned!","Focus mode: ON 💪"],
+  done:["LEGENDARY! All tasks crushed!","You're on fire! 🔥","That's how it's done!"],
+  sad:["Missing a day? Use your freeze ❄️","It's okay. Come back tomorrow.","Progress > Perfection."],
+};
+
+const XP_MAP={easy:10,medium:25,hard:50};
+const XP_PER_LEVEL=[0,100,250,450,700,1000,1350,1750,2200,2700,3250,3850,4500];
+
+let state={
+  tasks:[],streak:0,freezes:1,totalXp:0,level:1,
+  lastDate:'',dayHistory:{},journals:[],
+  moodToday:'',dayStarted:false,freezeUsedThisWeek:false,
+  completedDays:0,
+};
+
+function load(){
+  const s=localStorage.getItem('mo_v2');
+  if(s) state=Object.assign(state,JSON.parse(s));
+}
+function save(){localStorage.setItem('mo_v2',JSON.stringify(state));}
+
+function checkNewDay(){
+  const today=new Date().toDateString();
+  if(state.lastDate && state.lastDate!==today){
+    const yest=new Date();yest.setDate(yest.getDate()-1);
+    const allDone=state.tasks.length>0 && state.tasks.every(t=>t.done);
+    if(state.lastDate===yest.toDateString() && allDone){
+      state.streak++;state.completedDays++;
+    } else if(!state.freezeUsed){
+      state.streak=0;
+    }
+    // reset week freeze on Sunday
+    if(new Date().getDay()===0) state.freezeUsedThisWeek=false;
+    state.tasks=[];state.moodToday='';state.dayStarted=false;state.freezeUsed=false;
+    state.freezes=state.freezeUsedThisWeek?0:1;
+  }
+  state.lastDate=today;
+  save();
+}
+
+function xpForLevel(lvl){return XP_PER_LEVEL[Math.min(lvl,XP_PER_LEVEL.length-1)]||lvl*600;}
+function xpForNext(lvl){return XP_PER_LEVEL[Math.min(lvl+1,XP_PER_LEVEL.length-1)]||((lvl+1)*600);}
+
+function getRank(lvl){
+  let r=RANKS[0];
+  for(const rank of RANKS){if(lvl>=rank.lvl) r=rank;}
+  return r;
+}
+
+function addXp(amount){
+  state.totalXp+=amount;
+  // check level up
+  while(state.totalXp>=xpForNext(state.level)){
+    state.level++;
+  }
+  save();
+  showXpPopup(amount);
+  updateLevelUI();
+}
+
+function showXpPopup(amt){
+  const el=document.getElementById('xp-popup');
+  el.textContent=`+${amt} XP`;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),1800);
+}
+
+function updateLevelUI(){
+  const lvl=state.level;
+  const curr=state.totalXp-xpForLevel(lvl);
+  const needed=xpForNext(lvl)-xpForLevel(lvl);
+  const pct=Math.min(100,Math.round((curr/needed)*100));
+  const rank=getRank(lvl);
+  document.getElementById('level-num').textContent=lvl;
+  document.getElementById('rank-label').textContent=rank.name;
+  document.getElementById('level-xp-display').textContent=state.totalXp+' XP';
+  document.getElementById('xp-bar').style.width=pct+'%';
+  document.getElementById('xp-curr').textContent=state.totalXp+' XP total';
+  document.getElementById('xp-next').textContent=(xpForNext(lvl)-state.totalXp)+' XP to Level '+(lvl+1);
+  document.getElementById('xp-nav').textContent=state.totalXp;
+  document.getElementById('streak-nav').textContent=state.streak;
+  updateMascot();
+}
+
+function updateMascot(){
+  const rank=getRank(state.level);
+  const done=state.tasks.filter(t=>t.done).length;
+  const total=state.tasks.length;
+  const el=document.getElementById('mascot');
+  const msg=document.getElementById('mascot-msg');
+  el.className='mascot';
+  if(total>0 && done===total){
+    el.textContent='🏆';el.classList.add('celebrate');
+    msg.textContent=MASCOT_MSGS.done[Math.floor(Math.random()*MASCOT_MSGS.done.length)];
+  } else if(done>0){
+    el.textContent=rank.mascot;
+    msg.textContent=MASCOT_MSGS.working[Math.floor(Math.random()*MASCOT_MSGS.working.length)];
+  } else {
+    el.textContent=rank.mascot;
+    msg.textContent=MASCOT_MSGS.idle[Math.floor(Math.random()*MASCOT_MSGS.idle.length)];
+  }
+  // plant seeds
+  const pp=document.getElementById('plant-progress');
+  pp.innerHTML='';
+  const plants=['🌰','🌱','🌿','🌳'];
+  for(let i=0;i<3;i++){
+    const s=document.createElement('span');
+    s.className='seed';
+    const taskDone=state.tasks[i]?.done;
+    s.textContent=taskDone?'🌳':(state.tasks[i]?'🌱':'🌰');
+    s.style.opacity=state.tasks[i]?'1':'0.3';
+    pp.appendChild(s);
+  }
+}
+
+function renderTasks(){
+  const list=document.getElementById('task-list');
+  list.innerHTML='';
+  state.tasks.forEach((t,i)=>{
+    const el=document.createElement('div');
+    el.className='task-item'+(t.done?' done':'');
+    const diffClass=`diff-${t.diff}`;
+    el.innerHTML=`
+      <div class="check-btn" onclick="toggleTask(${i})"><span class="check-icon">✓</span></div>
+      <span class="task-text">${esc(t.text)}</span>
+      <span class="task-diff ${diffClass}">${t.diff}</span>
+      <span class="task-xp">+${XP_MAP[t.diff]}xp</span>
+      <button class="del-btn" onclick="delTask(event,${i})">×</button>
+    `;
+    list.appendChild(el);
+  });
+  const addForm=document.getElementById('add-form');
+  addForm.style.display=state.tasks.length>=3?'none':'block';
+  updateProgress();
+  updateLevelUI();
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+let selectedDiff='easy';
+function selectDiff(el){
+  document.querySelectorAll('.diff-btn').forEach(b=>{b.className='diff-btn';});
+  selectedDiff=el.dataset.diff;
+  el.classList.add('selected-'+selectedDiff);
+}
+
+function addTask(){
+  const inp=document.getElementById('task-input');
+  const val=inp.value.trim();
+  if(!val||state.tasks.length>=3)return;
+  state.tasks.push({text:val,done:false,diff:selectedDiff});
+  inp.value='';
+  save();renderTasks();
+}
+document.getElementById('task-input').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();});
+
+function toggleTask(i){
+  if(state.tasks[i].done){state.tasks[i].done=false;save();renderTasks();return;}
+  state.tasks[i].done=true;
+  addXp(XP_MAP[state.tasks[i].diff]);
+  save();renderTasks();
+  const done=state.tasks.filter(t=>t.done).length;
+  if(state.tasks.length>0 && done===state.tasks.length){
+    allTasksDone();
+  }
+}
+
+function delTask(e,i){e.stopPropagation();state.tasks.splice(i,1);save();renderTasks();}
+
+function allTasksDone(){
+  state.streak++;
+  state.completedDays++;
+  state.dayHistory[new Date().toDateString()]=true;
+  save();
+  document.getElementById('streak-nav').textContent=state.streak;
+  // show journal
+  const jSec=document.getElementById('journal-section');
+  jSec.classList.remove('hidden');
+  const prompts=JOURNAL_PROMPTS;
+  document.getElementById('journal-q').textContent=prompts[Math.floor(Math.random()*prompts.length)];
+  // hide start btn, show celebration
+  setTimeout(()=>{
+    document.getElementById('start-btn').classList.add('hidden');
+    const cel=document.getElementById('celebration');
+    cel.classList.add('show');
+    document.getElementById('celeb-title').textContent=`+${state.streak} day streak! 🔥`;
+    document.getElementById('celeb-msg').textContent=`Level ${state.level} • ${state.totalXp} total XP earned. You're on a roll!`;
+  },500);
+}
+
+function updateProgress(){
+  const done=state.tasks.filter(t=>t.done).length;
+  const total=state.tasks.length;
+  const pct=total===0?0:Math.round((done/total)*100);
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-text').textContent=`${done} of ${total} done`;
+  document.getElementById('prog-pct').textContent=pct+'%';
+}
+
+function setMood(el,emoji,label){
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  state.moodToday=label;
+  save();
+}
+
+function startDay(){
+  const btn=document.getElementById('start-btn');
+  btn.textContent='✅ Day started — go get it!';
+  btn.style.background='var(--accent2)';
+  btn.disabled=true;
+  state.dayStarted=true;save();
+}
+
+function useFreeze(){
+  if(state.freezes<=0||state.freezeUsedThisWeek)return;
+  state.freezes=0;state.freezeUsedThisWeek=true;state.freezeUsed=true;
+  document.getElementById('freeze-left').textContent='0';
+  document.getElementById('freeze-btn').disabled=true;
+  document.getElementById('freeze-btn').textContent='Used';
+  document.getElementById('freeze-count').textContent='0';
+  save();
+  alert('❄️ Streak freeze activated! Your streak is safe for today even if you miss.');
+}
+
+function saveJournal(){
+  const q=document.getElementById('journal-q').textContent;
+  const a=document.getElementById('journal-input').value.trim();
+  if(!a)return;
+  state.journals.unshift({date:new Date().toLocaleDateString(),q,a});
+  if(state.journals.length>30)state.journals.pop();
+  save();
+  document.getElementById('journal-input').value='';
+  document.querySelector('.save-journal-btn').textContent='Saved ✓';
+  addXp(5);
+}
+
+function resetDay(){
+  state.tasks=[];state.moodToday='';state.dayStarted=false;
+  document.getElementById('celebration').classList.remove('show');
+  document.getElementById('journal-section').classList.add('hidden');
+  const btn=document.getElementById('start-btn');
+  btn.classList.remove('hidden');btn.textContent='🚀 Start My Day';
+  btn.style.background='';btn.disabled=false;
+  save();renderTasks();
+}
+
+// TIMER
+let timerSecs=25*60,timerRunning=false,timerInterval=null,timerTotal=25*60;
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function updateTimerDisplay(){
+  const el=document.getElementById('timer-display');
+  el.textContent=fmt(timerSecs);
+  el.className='timer-display'+(timerRunning?' running':'');
+  document.getElementById('timer-bar').style.width=(timerSecs/timerTotal*100)+'%';
+}
+function toggleTimer(){
+  if(timerRunning){
+    clearInterval(timerInterval);timerRunning=false;
+    document.getElementById('timer-start-btn').textContent='Resume';
+  } else {
+    if(timerSecs===0)timerSecs=timerTotal;
+    timerRunning=true;
+    document.getElementById('timer-start-btn').textContent='Pause';
+    timerInterval=setInterval(()=>{
+      timerSecs--;updateTimerDisplay();
+      if(timerSecs<=0){
+        clearInterval(timerInterval);timerRunning=false;
+        document.getElementById('timer-start-btn').textContent='Start';
+        addXp(15);
+        alert('🍅 Focus session done! +15 XP earned.');
+      }
+    },1000);
+  }
+  updateTimerDisplay();
+}
+function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerSecs=timerTotal;document.getElementById('timer-start-btn').textContent='Start';updateTimerDisplay();}
+function setTimer(m){clearInterval(timerInterval);timerRunning=false;timerTotal=m*60;timerSecs=timerTotal;document.getElementById('timer-start-btn').textContent='Start';updateTimerDisplay();}
+
+// TABS
+function switchTab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('page-'+name).classList.add('active');
+  if(name==='insights')renderInsights();
+  if(name==='journal')renderJournals();
+}
+
+function renderInsights(){
+  document.getElementById('ins-streak').textContent=state.streak;
+  document.getElementById('ins-level').textContent=state.level;
+  document.getElementById('ins-xp').textContent=state.totalXp;
+  document.getElementById('ins-days').textContent=state.completedDays;
+  // week grid
+  const grid=document.getElementById('week-grid');
+  grid.innerHTML='';
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today=new Date();
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(today.getDate()-i);
+    const ds=d.toDateString();
+    const isToday=i===0;
+    const done=state.dayHistory[ds];
+    const el=document.createElement('div');
+    el.className='week-day'+(done?' done-day':'')+(isToday?' today-day':'');
+    el.innerHTML=`<div class="day-name">${days[d.getDay()]}</div><div class="day-dot">${done?'✅':'⬜'}</div>`;
+    grid.appendChild(el);
+  }
+  // mood history
+  const mh=document.getElementById('mood-history');
+  if(state.moodToday){mh.textContent=`Today you felt: ${state.moodToday}`;}
+  else{mh.textContent='Log your mood today to see patterns here.';}
+}
+
+function renderJournals(){
+  const cont=document.getElementById('journal-entries');
+  const none=document.getElementById('no-journal');
+  cont.innerHTML='';
+  if(!state.journals.length){none.style.display='block';return;}
+  none.style.display='none';
+  state.journals.forEach(j=>{
+    const el=document.createElement('div');
+    el.className='journal-entry';
+    el.innerHTML=`<div class="entry-date">${j.date}</div><div class="entry-q">${esc(j.q)}</div><div class="entry-text">${esc(j.a)}</div>`;
+    cont.appendChild(el);
+  });
+}
+
+function init(){
+  load();checkNewDay();
+  const q=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  document.getElementById('quote-text').textContent=`"${q.t}"`;
+  document.getElementById('quote-author').textContent=`— ${q.a}`;
+  document.getElementById('freeze-count').textContent=state.freezes;
+  document.getElementById('freeze-left').textContent=state.freezes;
+  if(state.freezes<=0||state.freezeUsedThisWeek){
+    document.getElementById('freeze-btn').disabled=true;
+    document.getElementById('freeze-btn').textContent='Used';
+  }
+  renderTasks();updateTimerDisplay();
+  if(state.dayStarted){
+    const btn=document.getElementById('start-btn');
+    btn.textContent='✅ Day started — go get it!';
+    btn.style.background='var(--accent2)';btn.disabled=true;
+  }
+  const allDone=state.tasks.length>0&&state.tasks.every(t=>t.done);
+  if(allDone){
+    document.getElementById('start-btn').classList.add('hidden');
+    document.getElementById('celebration').classList.add('show');
+    document.getElementById('journal-section').classList.remove('hidden');
+  }
+}
+
+init();
+</script>
+</body>
+</html>
